@@ -41,7 +41,7 @@
     .principal { padding: 12px 34px; border: 0; border-radius: 999px; background: #1f6f5c; color: #fff; font-size: 1.1rem; }
 
     /* Targetes dels exercicis: 2 columnes (1 al mòbil) */
-    .graella { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    #llista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
     .targeta { border: 1px solid #ddd; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
     .targeta img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border-bottom: 1px solid #eee; }
     .targeta div { padding: 14px 16px 16px; }
@@ -68,16 +68,6 @@
 
     /* Missatge petit a dalt durant la RA */
     .pdf { display: inline-block; margin: 24px 0 0; color: #222; text-decoration: none; }
-    .nota { color: #666; font-size: .9rem; }
-    .tornar { display: inline-block; margin-top: 24px; color: #1f6f5c; text-decoration: none; }
-    /* Targeta de tema: portada amb imatge, o un color si encara no té exercicis */
-    #temes { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }   /* 4 temes: 2 x 2 */
-    .tema { text-decoration: none; color: inherit; }
-    .tema small { margin-left: 0; }
-    .tema .portada { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #e8efe9, #d4e4dc); display: grid; place-items: center;
-                     color: #1f6f5c; font-weight: 600; border-bottom: 1px solid #eee; }
-    .tema .portada img { border: 0; }
-    .principal { margin-right: 10px; }
     footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e5e5e5; color: #777; font-size: .85rem; line-height: 1.7; }
     footer a { color: inherit; }
     #estat { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; padding: 6px 14px;
@@ -96,23 +86,10 @@
         <li>Enfoca la figura sencera d'un exercici, amb bona llum: el mecanisme apareixerà a sobre.</li>
       </ol>
       <button id="comenca" class="principal">Comença</button>
-      <p class="nota">De moment, la realitat augmentada funciona amb els exercicis de Mecanismes de barres.</p>
     </section>
-
-    <!-- Llista de temes (pàgina principal) -->
-    <div id="vista-temes">
-      <h2>Temes</h2>
-      <div id="temes" class="graella"></div>
-    </div>
-
-    <!-- Un tema: els seus exercicis i, a sota, el PDF d'enunciats -->
-    <div id="vista-tema" hidden>
-      <a href="#" class="tornar">← Tots els temes</a>
-      <h2 id="nom-tema"></h2>
-      <div id="llista" class="graella"></div>
-      <p id="buit" class="nota" hidden>Encara no hi ha exercicis d'aquest tema. Aviat n'hi haurà!</p>
-      <a id="pdf" class="secundari pdf" download>Baixa el PDF d'enunciats</a>
-    </div>
+    <h2>Exercicis</h2>
+    <div id="llista"></div>   <!-- les targetes es creen amb el bucle de més avall -->
+    <a class="secundari pdf" href="Problemes_TMM_Mecanismes_de_barres.pdf" download>Baixa el PDF de problemes</a>
 
     <!-- Peu de pàgina: canvia el text entre [ ] i puja el número de versió a cada canvi -->
     <footer>
@@ -163,41 +140,13 @@
     const NOMS = ['Abril 2000', 'Octubre 2001', 'Octubre 2002', 'Abril 2003', 'Octubre 2004',
                   'Octubre 2006', 'Març 2007', 'Abril 2010', 'Abril 2011', 'Abril 2016'];
 
-    // ---- TEMES I EXERCICIS. Per afegir un tema o un exercici, només cal omplir aquesta llista:
-    //   pdf: fitxer d'enunciats (o null) · exercicis: { titol, data, imatge (figura), model (.glb) }
-    const TEMES = [
-      { id: 'barres', nom: 'Mecanismes de barres', pdf: 'Problemes_TMM_Mecanismes_de_barres.pdf',
-        exercicis: NOMS.map((data, i) => ({ titol: `Exercici ${i + 1}`, data,
-          imatge: `barres_${String(i + 1).padStart(2, '0')}.jpg`, model: `EXERCICI${i + 1}.glb` })) },
-      { id: 'engranatges', nom: 'Engranatges', pdf: null, exercicis: [] },
-      { id: 'teoremes', nom: 'Teoremes vectorials', pdf: null, exercicis: [] },
-      { id: 'potencies', nom: 'Potències virtuals i energies', pdf: null, exercicis: [] },
-    ];
-
-    // Pàgina principal: una targeta per tema
-    $('temes').innerHTML = TEMES.map(t => `
-      <a class="targeta tema" href="#${t.id}">
-        <div class="portada">${t.exercicis.length ? `<img src="${t.exercicis[0].imatge}" alt="">` : 'Properament'}</div>
-        <div><b>${t.nom}</b><br><small>${t.exercicis.length ? t.exercicis.length + ' exercicis' : 'En preparació'}</small></div>
-      </a>`).join('');
-
-    // Pàgina d'un tema (#barres, #engranatges…): targetes dels exercicis i el PDF a sota
-    function mostraTema() {
-      const t = TEMES.find(t => '#' + t.id === location.hash);
-      $('vista-temes').hidden = !!t; $('vista-tema').hidden = !t;
-      if (!t) return;
-      $('nom-tema').textContent = t.nom;
-      $('llista').innerHTML = t.exercicis.map(e => `
-        <div class="targeta">
-          <img src="${e.imatge}" alt="Figura: ${e.titol}" loading="lazy">
-          <div><b>${e.titol}</b><small>${e.data}</small>
-            <button class="secundari" onclick="obreVisor('${e.model}', '${e.titol} · ${e.data}')">Veure en 3D</button></div>
-        </div>`).join('');
-      $('buit').hidden = t.exercicis.length > 0;
-      $('pdf').hidden = !t.pdf; if (t.pdf) $('pdf').href = t.pdf;
-      $('inici').scrollTop = 0;
-    }
-    window.onhashchange = mostraTema; mostraTema();
+    // ---- Targetes: una per exercici (foto + botó "Veure en 3D")
+    NOMS.forEach((nom, i) => $('llista').insertAdjacentHTML('beforeend', `
+      <div class="targeta">
+        <img src="barres_${String(i + 1).padStart(2, '0')}.jpg" alt="Figura de l'exercici ${i + 1}" loading="lazy">
+        <div><b>Exercici ${i + 1}</b><small>${nom}</small>
+          <button class="secundari" onclick="obreVisor(${i})">Veure en 3D</button></div>
+      </div>`));
 
     // ---- RA: el botó Comença amaga la portada i engega càmera + detector
     const escena = document.querySelector('a-scene');
@@ -230,6 +179,8 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const $ = id => document.getElementById(id), lloc = $('lloc'), barra = $('temps-barra');
+    const NOMS = ['Abril 2000', 'Octubre 2001', 'Octubre 2002', 'Abril 2003', 'Octubre 2004',
+                  'Octubre 2006', 'Març 2007', 'Abril 2010', 'Abril 2011', 'Abril 2016'];
 
     // Escena: fons transparent (es veu la quadrícula), llum suau i càmera que gira al voltant del model
     const render = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -244,12 +195,12 @@
     let model, mixer, accio, inicial, pausat = false, velocitat = 1, mida = '';
     const rellotge = new THREE.Clock();
 
-    window.obreVisor = (fitxer, titol) => {
-      $('titol').textContent = titol;
+    window.obreVisor = i => {
+      $('titol').textContent = `Exercici ${i + 1} · ${NOMS[i]}`;
       $('visor').hidden = false; rellotge.getDelta();
       if (model) escena.remove(model);                // treu el model anterior mentre carrega el nou
       model = mixer = accio = null; $('temps').textContent = 'Carregant…';
-      new GLTFLoader().load(fitxer, gltf => {
+      new GLTFLoader().load(`EXERCICI${i + 1}.glb`, gltf => {
         if (model) escena.remove(model);
         model = gltf.scene; escena.add(model);
         mixer = new THREE.AnimationMixer(model);
